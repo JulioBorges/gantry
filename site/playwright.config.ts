@@ -47,7 +47,7 @@ export default defineConfig({
   ],
   webServer: siteProjectSelected(process.argv)
     ? {
-        command: 'npm run build && npm run preview -- --port 4321 --host',
+        command: 'npm run build && npm run preview -- --port 4321 --host --ignore-lock',
         url: 'http://localhost:4321/gantry/',
         reuseExistingServer: !process.env.CI,
         timeout: 120000,

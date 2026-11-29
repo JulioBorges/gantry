@@ -5,30 +5,36 @@ import { PipelineSimulator } from '../components/PipelineSimulator';
 import ProblemSolution from '../components/ProblemSolution.astro';
 import SkillsSection from '../components/SkillsSection.astro';
 import HarnessMatrix from '../components/HarnessMatrix.astro';
+import { ClosingCta } from '../components/ClosingCta';
 import { translations } from '../i18n/translations';
 
 const t = translations.en;
 ---
 
 <BaseLayout
-  title="Gantry // Harness-Neutral Agentic SDLC"
-  description="Deterministic agentic SDLC skill pack. Turning an approved Spec into verified software deliveries inside your coding harness."
+  title="Gantry // Your Agentic Software Factory"
+  description="Your agentic software factory as a lightweight skill pack. A defined workflow and deterministic quality rules for Claude Code, Codex, Antigravity, OpenCode, and Cursor."
 >
-  <div class="space-y-16 py-4">
+  <div class="space-y-20 sm:space-y-28 py-2">
     <HeroSection />
 
-    <section id="pipeline" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-obsidian-700/80 pb-3">
+    <section id="pipeline" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div class="text-xs font-mono text-amber-accent flex items-center space-x-2">
-            <span class="w-2 h-2 bg-amber-glow"></span>
-            <span class="uppercase tracking-widest" data-i18n="simulator.demoKicker">{t.simulator.demoKicker}</span>
+          <div class="text-[11px] font-mono text-amber-accent flex items-center space-x-2">
+            <span class="w-2 h-2 rounded-full bg-amber-glow"></span>
+            <span class="uppercase tracking-[0.16em] font-semibold" data-i18n="simulator.demoKicker">
+              {t.simulator.demoKicker}
+            </span>
           </div>
-          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-100 uppercase font-mono mt-1" data-i18n="simulator.demoTitle">
+          <h2
+            class="text-2xl sm:text-4xl font-display font-bold text-slate-50 mt-2 tracking-tight"
+            data-i18n="simulator.demoTitle"
+          >
             {t.simulator.demoTitle}
           </h2>
         </div>
-        <p class="text-xs text-slate-400 font-mono max-w-md" data-i18n="simulator.demoDesc">
+        <p class="text-sm text-slate-400 max-w-md leading-relaxed" data-i18n="simulator.demoDesc">
           {t.simulator.demoDesc}
         </p>
       </div>
@@ -41,5 +47,9 @@ const t = translations.en;
     <SkillsSection />
 
     <HarnessMatrix />
+
+    <div data-reveal>
+      <ClosingCta client:load />
+    </div>
   </div>
 </BaseLayout>

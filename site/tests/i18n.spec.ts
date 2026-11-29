@@ -39,10 +39,10 @@ test.describe('Bilingual i18n Support & Language Toggle (gantry-site#05)', () =>
 
     // 1. Hero Section translated
     const heroTagline = page.getByTestId('hero-tagline');
-    await expect(heroTagline).toContainText('Transforme uma Spec aprovada');
+    await expect(heroTagline).toContainText('Um fluxo definido e regras determinísticas');
 
     const heroValueProp = page.getByTestId('hero-value-prop');
-    await expect(heroValueProp).toContainText('O Gantry é um pacote de skills, não um motor de execução');
+    await expect(heroValueProp).toContainText('O Gantry é um pacote de skills leve');
 
     // 2. Install Widget translated
     const installWidget = page.getByTestId('install-widget');
@@ -50,24 +50,24 @@ test.describe('Bilingual i18n Support & Language Toggle (gantry-site#05)', () =>
 
     // 3. Problem vs Solution translated
     const problemSection = page.getByTestId('problem-solution-section');
-    await expect(problemSection).toContainText('Por que Agentes Puros Falham — E Como o Gantry Resolve');
+    await expect(problemSection).toContainText('Por que Agentes Sem Fluxo Falham — E Como o Gantry Garante Qualidade');
     await expect(problemSection).toContainText('Agentes + código > apenas agentes');
 
     // 4. Pipeline Simulator translated
     const simulator = page.getByTestId('pipeline-simulator');
-    await expect(simulator).toContainText('SIMULADOR DE PIPELINE');
+    await expect(simulator).toContainText('FLUXO DA FÁBRICA');
     await expect(simulator).toContainText('PROGRESSO:');
     const setupTab = page.getByTestId('stage-tab-setup');
     await expect(setupTab).toContainText('Configuração Única');
 
     // 5. Skills Section translated
     const skillsSection = page.getByTestId('skills-section');
-    await expect(skillsSection).toContainText('As Quatro Skills');
+    await expect(skillsSection).toContainText('Quatro Skills, Uma Fábrica Completa');
     await expect(skillsSection).toContainText('PACOTE: 4 SKILLS');
 
     // 6. Harness Matrix translated
     const matrixSection = page.getByTestId('harness-matrix-section');
-    await expect(matrixSection).toContainText('Matriz de Compatibilidade de Harnesses');
+    await expect(matrixSection).toContainText('Funciona nos Seus Agentes de Código');
     await expect(matrixSection).toContainText('TIER REFERÊNCIA');
   });
 
@@ -90,7 +90,7 @@ test.describe('Bilingual i18n Support & Language Toggle (gantry-site#05)', () =>
     await expect(ptBtnAfterReload).toHaveAttribute('data-active', 'true');
 
     const heroTagline = page.getByTestId('hero-tagline');
-    await expect(heroTagline).toContainText('Transforme uma Spec aprovada');
+    await expect(heroTagline).toContainText('Um fluxo definido e regras determinísticas');
 
     // Switch back to English
     const enBtn = page.getByTestId('lang-btn-en');
@@ -101,7 +101,7 @@ test.describe('Bilingual i18n Support & Language Toggle (gantry-site#05)', () =>
     const storedLocaleEn = await page.evaluate(() => localStorage.getItem('gantry_locale'));
     expect(storedLocaleEn).toBe('en');
 
-    await expect(heroTagline).toContainText('Turn an approved Spec into verified software deliveries');
+    await expect(heroTagline).toContainText('A defined workflow and deterministic quality rules');
   });
 
   test('toggling language retains layout stability and mobile responsiveness', async ({ page }) => {

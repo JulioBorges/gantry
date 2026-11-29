@@ -20,20 +20,20 @@ test.describe('Hero Section & Multi-Harness Install Widget (gantry-site#02)', ()
     const tagline = page.getByTestId('hero-tagline');
     await expect(tagline).toBeVisible();
     await expect(tagline).toHaveText(
-      'Turn an approved Spec into verified software deliveries inside your coding harness.'
+      'A defined workflow and deterministic quality rules so your AI coding agents ship verified code — not guesses.'
     );
 
     // 3. Verify Value Proposition
     const valueProp = page.getByTestId('hero-value-prop');
     await expect(valueProp).toBeVisible();
-    await expect(valueProp).toContainText('Gantry is a skill pack, not an execution engine');
-    await expect(valueProp).toContainText('operator holds approval authority');
+    await expect(valueProp).toContainText('Gantry is a lightweight skill pack');
+    await expect(valueProp).toContainText('Claude Code, Codex, Antigravity, OpenCode, or Cursor');
 
     // 4. Verify Status Badges
     const badges = page.getByTestId('status-badges');
     await expect(badges).toBeVisible();
-    await expect(badges).toContainText('STATUS: SPEC-VERIFIED');
-    await expect(badges).toContainText('HARNESS-NEUTRAL');
+    await expect(badges).toContainText('SPEC-TO-DELIVERY');
+    await expect(badges).toContainText('MULTI-AGENT');
     await expect(badges).toContainText('APACHE-2.0');
     await expect(badges).toContainText('ZERO AI-SLOP');
 
@@ -43,7 +43,7 @@ test.describe('Hero Section & Multi-Harness Install Widget (gantry-site#02)', ()
     const craneImg = craneRig.locator('img');
     await expect(craneImg).toBeVisible();
     await expect(craneImg).toHaveAttribute('src', /\/gantry\.png/);
-    await expect(craneRig).toContainText('GANTRY CRANE // RIG MK-IV');
+    await expect(craneRig).toContainText('GANTRY FACTORY // RIG MK-IV');
   });
 
   test('quick install widget provides switchable tabs for supported harnesses with accurate CLI commands', async ({ page }) => {
