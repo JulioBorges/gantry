@@ -12,9 +12,9 @@ test.describe('Gantry Site Shell Smoke Tests', () => {
     await page.goto('/gantry/');
 
     // 1. Verify Page Title and Meta Description
-    await expect(page).toHaveTitle('Gantry // Harness-Neutral Agentic SDLC');
+    await expect(page).toHaveTitle('Gantry // Your Agentic Software Factory');
     const description = page.locator('meta[name="description"]');
-    await expect(description).toHaveAttribute('content', /Deterministic agentic SDLC skill pack/);
+    await expect(description).toHaveAttribute('content', /agentic software factory/i);
 
     // 2. Verify Industrial Header & Branding
     const brand = page.getByRole('banner');
@@ -23,19 +23,19 @@ test.describe('Gantry Site Shell Smoke Tests', () => {
     await expect(brand).toContainText('RIG');
 
     // 3. Verify Nav Links
-    await expect(page.getByRole('link', { name: 'PIPELINE' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'WORKFLOW' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'SKILLS' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'HARNESSES' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'AGENTS' })).toBeVisible();
     await expect(page.getByRole('link', { name: /GITHUB/i })).toBeVisible();
 
     // 4. Verify Main Hero Heading
     const heading = page.getByRole('main').getByRole('heading', {
       level: 1,
-      name: /Harness-Neutral Agentic SDLC/i,
+      name: /Your Agentic Software Factory/i,
     });
     await expect(heading).toBeVisible();
-    await expect(heading).toContainText('Harness-Neutral');
-    await expect(heading).toContainText('Agentic SDLC');
+    await expect(heading).toContainText('Your Agentic');
+    await expect(heading).toContainText('Software Factory');
 
     // 5. Verify Industrial Design Theme (obsidian background and dark class)
     const html = page.locator('html');
@@ -49,7 +49,7 @@ test.describe('Gantry Site Shell Smoke Tests', () => {
     // 6. Verify Telemetry Footer
     const footer = page.locator('footer');
     await expect(footer).toBeVisible();
-    await expect(footer).toContainText('OPERATOR IN LOOP // HARNESS-NEUTRAL');
+    await expect(footer).toContainText('HUMAN IN CONTROL // MULTI-AGENT');
     await expect(footer).toContainText('APACHE-2.0');
 
     // 7. Verify No Console Errors

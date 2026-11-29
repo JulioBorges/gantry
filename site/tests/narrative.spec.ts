@@ -13,7 +13,7 @@ test.describe('Narrative & Capability Sections (gantry-site#04)', () => {
       // Heading hierarchy check: section has an h2
       const heading = section.locator('h2');
       await expect(heading).toBeVisible();
-      await expect(heading).toContainText(/Why Raw Agents Fail/i);
+      await expect(heading).toContainText(/Why Unstructured Agents Fail/i);
 
       // Core thesis banner
       const thesis = section.getByTestId('core-thesis-banner');
@@ -61,7 +61,7 @@ test.describe('Narrative & Capability Sections (gantry-site#04)', () => {
 
       const heading = section.locator('h2');
       await expect(heading).toBeVisible();
-      await expect(heading).toContainText(/The Four Skills/i);
+      await expect(heading).toContainText(/Four Skills, One Complete Factory/i);
 
       // Skill 1: gantry
       const gantryCard = section.getByTestId('skill-card-gantry');
@@ -117,7 +117,7 @@ test.describe('Narrative & Capability Sections (gantry-site#04)', () => {
 
       const heading = section.locator('h2');
       await expect(heading).toBeVisible();
-      await expect(heading).toContainText(/Harness Compatibility/i);
+      await expect(heading).toContainText(/Works Across Your Coding Agents/i);
 
       // Tier definitions container
       const tierDefs = section.getByTestId('tier-definitions');

@@ -1,107 +1,186 @@
 ---
 import { InstallWidget } from './InstallWidget';
+import { HeroCraneStage } from './HeroCraneStage';
 import { translations } from '../i18n/translations';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 const t = translations.en;
+
+const AGENT_RIBBON = [
+  { name: 'Claude Code', tier: 'REFERENCE' },
+  { name: 'Gemini / Antigravity', tier: 'SUPPORTED' },
+  { name: 'Codex CLI', tier: 'SUPPORTED' },
+  { name: 'OpenCode', tier: 'COMPATIBLE' },
+  { name: 'Cursor', tier: 'COMPATIBLE' },
+];
 ---
 
 <section
   data-testid="hero-section"
-  class="relative border border-obsidian-700 bg-obsidian-850/90 p-6 sm:p-10 lg:p-12 overflow-hidden shadow-2xl"
+  class="relative pt-4 sm:pt-8 pb-6 space-y-12 overflow-x-clip"
 >
-  <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-glow/10 blur-3xl pointer-events-none"></div>
-  <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-amber-accent/5 blur-3xl pointer-events-none"></div>
-
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian-700/80 pb-4 mb-8 text-xs font-mono">
+  <!-- Open-canvas top telemetry strip -->
+  <div class="hero-decoration flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4 text-xs font-mono">
     <div class="flex items-center space-x-2 text-amber-accent">
-      <span class="inline-block w-2.5 h-2.5 bg-amber-glow animate-pulse"></span>
-      <span class="tracking-widest uppercase font-bold" data-i18n="hero.systemStrip">{t.hero.systemStrip}</span>
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-glow shadow-[0_0_10px_rgba(255,153,0,0.85)]"></span>
+      <span class="tracking-widest uppercase font-semibold text-[11px]" data-i18n="hero.systemStrip">
+        {t.hero.systemStrip}
+      </span>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2" data-testid="status-badges">
-      <span class="px-2 py-0.5 bg-obsidian-900 border border-obsidian-700 text-amber-glow font-bold" data-i18n="hero.badgeStatus">{t.hero.badgeStatus}</span>
-      <span class="px-2 py-0.5 bg-obsidian-900 border border-obsidian-700 text-slate-300" data-i18n="hero.badgeHarness">{t.hero.badgeHarness}</span>
-      <span class="px-2 py-0.5 bg-obsidian-900 border border-obsidian-700 text-slate-400" data-i18n="hero.badgeLicense">{t.hero.badgeLicense}</span>
-      <span class="px-2 py-0.5 bg-obsidian-900 border border-amber-accent/40 text-amber-accent" data-i18n="hero.badgeAiSlop">{t.hero.badgeAiSlop}</span>
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" data-testid="status-badges">
+      <span
+        class="px-2.5 py-0.5 rounded-full bg-amber-glow/12 border border-amber-glow/35 text-amber-glow font-semibold text-[11px]"
+        data-i18n="hero.badgeStatus"
+      >
+        {t.hero.badgeStatus}
+      </span>
+      <span
+        class="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-slate-200 text-[11px]"
+        data-i18n="hero.badgeHarness"
+      >
+        {t.hero.badgeHarness}
+      </span>
+      <span
+        class="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-slate-300 text-[11px]"
+        data-i18n="hero.badgeLicense"
+      >
+        {t.hero.badgeLicense}
+      </span>
+      <span
+        class="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-amber-accent/35 text-amber-accent text-[11px]"
+        data-i18n="hero.badgeAiSlop"
+      >
+        {t.hero.badgeAiSlop}
+      </span>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-    <div class="lg:col-span-7 space-y-6">
-      <div class="space-y-3">
-        <div class="inline-block text-xs font-mono tracking-widest text-amber-glow font-bold uppercase bg-amber-glow/10 border border-amber-glow/30 px-2.5 py-1" data-i18n="hero.kicker">{t.hero.kicker}</div>
+  <!-- Open Editorial Hero Grid (no heavy outer box) -->
+  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="lg:col-span-7 space-y-7">
+      <!-- Lead beat -->
+      <div class="hero-lead space-y-5">
+        <div
+          class="inline-flex items-center gap-2 text-[11px] font-mono tracking-[0.16em] text-amber-glow font-semibold uppercase bg-amber-glow/[0.09] border border-amber-glow/30 rounded-full px-3.5 py-1"
+          data-i18n="hero.kicker"
+        >
+          {t.hero.kicker}
+        </div>
 
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-100 uppercase font-mono leading-none">
-          <span data-i18n="hero.titleHarness">{t.hero.titleHarness}</span> <br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-glow via-amber-accent to-yellow-500" data-i18n="hero.titleAgentic">{t.hero.titleAgentic}</span>
+        <h1 class="text-4xl sm:text-6xl lg:text-[4.25rem] font-display font-bold tracking-[-0.04em] text-slate-50 leading-[0.98]">
+          <span data-i18n="hero.titleHarness">{t.hero.titleHarness}</span>
+          <br />
+          <span
+            class="text-transparent bg-clip-text bg-gradient-to-r from-amber-glow via-amber-accent to-amber-200"
+            data-i18n="hero.titleAgentic"
+          >
+            {t.hero.titleAgentic}
+          </span>
         </h1>
 
         <p
           data-testid="hero-tagline"
           data-i18n="hero.tagline"
-          class="text-base sm:text-lg font-mono font-semibold text-amber-accent leading-snug"
-        >{t.hero.tagline}</p>
+          class="text-lg sm:text-xl font-display font-medium text-slate-100 leading-snug max-w-2xl"
+        >
+          {t.hero.tagline}
+        </p>
       </div>
 
-      <p
-        data-testid="hero-value-prop"
-        data-i18n="hero.valueProp"
-        class="text-sm sm:text-base text-slate-300 font-mono leading-relaxed max-w-2xl"
-      >{t.hero.valueProp}</p>
+      <!-- Support beat 1: Value prop + high-contrast CTAs -->
+      <div class="hero-support-1 space-y-5">
+        <p
+          data-testid="hero-value-prop"
+          data-i18n="hero.valueProp"
+          class="text-sm sm:text-base text-slate-300 leading-relaxed prose-measure"
+        >
+          {t.hero.valueProp}
+        </p>
 
-      <div class="pt-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="#pipeline"
+            class="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-amber-glow hover:bg-amber-accent text-obsidian-950 font-display font-semibold text-sm shadow-amber-glow"
+          >
+            <span data-i18n="cta.explorePipeline">{t.cta.explorePipeline}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a
+            href="https://github.com/JulioBorges/gantry/blob/main/PRD.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.12] hover:border-white/[0.24] text-slate-100 font-display font-medium text-sm"
+          >
+            <span data-i18n="cta.readDocs">{t.cta.readDocs}</span>
+            <span class="text-amber-glow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Support beat 2: Quick Install Widget -->
+      <div class="hero-support-2 pt-1">
         <InstallWidget client:load />
       </div>
     </div>
 
+    <!-- Right Column: Interactive 3D Spring Crane Stage -->
     <div class="lg:col-span-5 flex flex-col items-center">
-      <div
-        data-testid="crane-visual-rig"
-        class="relative w-full max-w-md border-2 border-obsidian-700 bg-obsidian-950 p-2 shadow-2xl group"
-      >
-        <div class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-amber-glow"></div>
-        <div class="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-amber-glow"></div>
-        <div class="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-amber-glow"></div>
-        <div class="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-amber-glow"></div>
-
-        <div class="relative overflow-hidden bg-obsidian-900 border border-obsidian-800">
-          <img
-            src={`${baseUrl}/gantry.png`}
-            alt="Official Gantry Crane Visual Motif - Industrial precision rig lifting an approved Spec into verified software"
-            class="w-full h-auto object-cover filter contrast-105 brightness-95 transition-transform duration-500"
-            loading="eager"
-          />
-          <div class="absolute inset-0 bg-gradient-to-b from-transparent via-amber-glow/10 to-transparent pointer-events-none animate-pulse"></div>
-        </div>
-
-        <div class="mt-2 pt-2 border-t border-obsidian-800 flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
-          <div class="flex items-center space-x-1.5">
-            <span class="w-1.5 h-1.5 bg-amber-glow"></span>
-            <span class="text-slate-300 font-bold uppercase" data-i18n="hero.craneTitle">{t.hero.craneTitle}</span>
-          </div>
-          <span class="text-amber-accent" data-i18n="hero.craneLoad">{t.hero.craneLoad}</span>
-        </div>
-      </div>
+      <HeroCraneStage client:load imageSrc={`${baseUrl}/gantry.png`} />
     </div>
   </div>
 
-  <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-obsidian-700/80 pt-6">
-    <div class="p-3 bg-obsidian-900/70 border border-obsidian-700">
-      <div class="text-[11px] text-slate-400 uppercase font-mono" data-i18n="hero.metricArchLabel">{t.hero.metricArchLabel}</div>
-      <div class="text-sm font-bold text-amber-glow mt-1 font-mono" data-i18n="hero.metricArchVal">{t.hero.metricArchVal}</div>
+  <!-- Continuous Multi-Agent Marquee Ribbon -->
+  <div
+    aria-label="Supported coding agents"
+    class="marquee-wrap marquee-mask overflow-hidden border-y border-white/[0.07] py-4"
+  >
+    <div class="animate-marquee flex w-max items-center gap-8 font-mono text-xs">
+      {[...AGENT_RIBBON, ...AGENT_RIBBON, ...AGENT_RIBBON, ...AGENT_RIBBON].map((agent) => (
+        <div class="flex items-center gap-2.5 shrink-0 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-glow/80" aria-hidden="true"></span>
+          <span class="font-semibold text-slate-100">{agent.name}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400">
+            {agent.tier}
+          </span>
+        </div>
+      ))}
     </div>
-    <div class="p-3 bg-obsidian-900/70 border border-obsidian-700">
-      <div class="text-[11px] text-slate-400 uppercase font-mono" data-i18n="hero.metricVerifLabel">{t.hero.metricVerifLabel}</div>
-      <div class="text-sm font-bold text-slate-200 mt-1 font-mono" data-i18n="hero.metricVerifVal">{t.hero.metricVerifVal}</div>
+  </div>
+
+  <!-- Architectural Invariant Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+    <div class="surface-card spotlight-card rounded-xl p-4 space-y-1">
+      <div class="text-[11px] text-slate-400 uppercase tracking-wider font-mono" data-i18n="hero.metricArchLabel">
+        {t.hero.metricArchLabel}
+      </div>
+      <div class="text-sm sm:text-base font-display font-semibold text-amber-glow" data-i18n="hero.metricArchVal">
+        {t.hero.metricArchVal}
+      </div>
     </div>
-    <div class="p-3 bg-obsidian-900/70 border border-obsidian-700">
-      <div class="text-[11px] text-slate-400 uppercase font-mono" data-i18n="hero.metricGatesLabel">{t.hero.metricGatesLabel}</div>
-      <div class="text-sm font-bold text-slate-200 mt-1 font-mono" data-i18n="hero.metricGatesVal">{t.hero.metricGatesVal}</div>
+    <div class="surface-card spotlight-card rounded-xl p-4 space-y-1">
+      <div class="text-[11px] text-slate-400 uppercase tracking-wider font-mono" data-i18n="hero.metricVerifLabel">
+        {t.hero.metricVerifLabel}
+      </div>
+      <div class="text-sm sm:text-base font-display font-semibold text-slate-100" data-i18n="hero.metricVerifVal">
+        {t.hero.metricVerifVal}
+      </div>
     </div>
-    <div class="p-3 bg-obsidian-900/70 border border-obsidian-700">
-      <div class="text-[11px] text-slate-400 uppercase font-mono" data-i18n="hero.metricOperatorLabel">{t.hero.metricOperatorLabel}</div>
-      <div class="text-sm font-bold text-amber-accent mt-1 font-mono" data-i18n="hero.metricOperatorVal">{t.hero.metricOperatorVal}</div>
+    <div class="surface-card spotlight-card rounded-xl p-4 space-y-1">
+      <div class="text-[11px] text-slate-400 uppercase tracking-wider font-mono" data-i18n="hero.metricGatesLabel">
+        {t.hero.metricGatesLabel}
+      </div>
+      <div class="text-sm sm:text-base font-display font-semibold text-slate-100" data-i18n="hero.metricGatesVal">
+        {t.hero.metricGatesVal}
+      </div>
+    </div>
+    <div class="surface-card spotlight-card rounded-xl p-4 space-y-1">
+      <div class="text-[11px] text-slate-400 uppercase tracking-wider font-mono" data-i18n="hero.metricOperatorLabel">
+        {t.hero.metricOperatorLabel}
+      </div>
+      <div class="text-sm sm:text-base font-display font-semibold text-amber-accent" data-i18n="hero.metricOperatorVal">
+        {t.hero.metricOperatorVal}
+      </div>
     </div>
   </div>
 </section>

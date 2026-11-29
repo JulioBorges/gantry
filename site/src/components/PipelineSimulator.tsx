@@ -1,4 +1,5 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState, useEffect, type KeyboardEvent } from 'react';
+import { motion, MotionConfig } from 'motion/react';
 import { translations, type Locale } from '../i18n/translations';
 import { useLocale } from '../i18n/useLocale';
 
@@ -111,10 +112,31 @@ function buildStages(locale: Locale): StageData[] {
 export function PipelineSimulator() {
   const locale = useLocale();
   const [activeStageIndex, setActiveStageIndex] = useState<number>(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
 
   const stages = buildStages(locale);
   const activeStage = stages[activeStageIndex] ?? stages[0];
   const dict = translations[locale]?.simulator ?? translations.en.simulator;
+
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setHasInteracted(true);
+      setActiveStageIndex((prev) => (prev + 1) % stages.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [isAutoPlaying, stages.length]);
+
+  const selectStage = (nextIdx: number) => {
+    setIsAutoPlaying(false);
+    if (nextIdx === activeStageIndex) return;
+    setDirection(nextIdx > activeStageIndex ? 1 : -1);
+    setHasInteracted(true);
+    setActiveStageIndex(nextIdx);
+  };
 
   // Keyboard navigation for accessibility and rapid exploration
   const handleTabKeyDown = (e: KeyboardEvent, index: number) => {
@@ -122,60 +144,90 @@ export function PipelineSimulator() {
       e.preventDefault();
       e.stopPropagation();
       const nextIdx = index < stages.length - 1 ? index + 1 : 0;
-      setActiveStageIndex(nextIdx);
-      const nextTab = document.getElementById(`stage-tab-${stages[nextIdx].id}`);
-      nextTab?.focus();
+      selectStage(nextIdx);
+      document.getElementById(`stage-tab-${stages[nextIdx].id}`)?.focus();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       e.stopPropagation();
       const prevIdx = index > 0 ? index - 1 : stages.length - 1;
-      setActiveStageIndex(prevIdx);
-      const prevTab = document.getElementById(`stage-tab-${stages[prevIdx].id}`);
-      prevTab?.focus();
+      selectStage(prevIdx);
+      document.getElementById(`stage-tab-${stages[prevIdx].id}`)?.focus();
     } else if (e.key === 'Home') {
       e.preventDefault();
       e.stopPropagation();
-      setActiveStageIndex(0);
+      selectStage(0);
       document.getElementById(`stage-tab-${stages[0].id}`)?.focus();
     } else if (e.key === 'End') {
       e.preventDefault();
       e.stopPropagation();
       const lastIdx = stages.length - 1;
-      setActiveStageIndex(lastIdx);
+      selectStage(lastIdx);
       document.getElementById(`stage-tab-${stages[lastIdx].id}`)?.focus();
     }
   };
 
   const handleNext = () => {
     if (activeStageIndex < stages.length - 1) {
-      setActiveStageIndex(activeStageIndex + 1);
+      selectStage(activeStageIndex + 1);
     }
   };
 
   const handlePrev = () => {
     if (activeStageIndex > 0) {
-      setActiveStageIndex(activeStageIndex - 1);
+      selectStage(activeStageIndex - 1);
     }
   };
 
+  const progressRatio = (activeStageIndex + 1) / stages.length;
+  const stageAnimClass = hasInteracted
+    ? direction === 1
+      ? 'stage-enter-forward'
+      : 'stage-enter-backward'
+    : '';
+
   return (
+    <MotionConfig reducedMotion="user">
     <div
       data-testid="pipeline-simulator"
-      className="border border-obsidian-700 bg-obsidian-900/90 rounded-none overflow-hidden shadow-2xl backdrop-blur-sm"
+      className="surface-panel rounded-2xl overflow-hidden"
     >
       {/* Top telemetry bar */}
-      <div className="flex flex-wrap items-center justify-between border-b border-obsidian-700 px-4 py-3 bg-obsidian-950/80 text-xs font-mono">
-        <div className="flex items-center space-x-3">
-          <span className="w-2.5 h-2.5 bg-amber-glow animate-pulse"></span>
-          <span className="font-bold tracking-wider text-slate-200 uppercase">
+      <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-5 py-3.5 bg-obsidian-950/80 text-xs font-mono">
+        <div className="flex items-center space-x-2.5">
+          <span className="w-2 h-2 rounded-full bg-amber-glow shadow-[0_0_8px_rgba(255,153,0,0.75)]"></span>
+          <span className="font-semibold tracking-wider text-slate-100 uppercase">
             {dict.headerTitle}
           </span>
         </div>
-        <div className="flex items-center space-x-2 text-[11px] text-slate-400">
+        <div className="flex items-center space-x-2.5 text-[11px] text-slate-400">
+          <button
+            type="button"
+            data-testid="simulator-autoplay-btn"
+            onClick={() => setIsAutoPlaying((prev) => !prev)}
+            className={`pressable inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-semibold uppercase tracking-wider cursor-pointer ${
+              isAutoPlaying
+                ? 'bg-amber-glow/15 border-amber-glow/50 text-amber-glow'
+                : 'bg-white/[0.04] border-white/[0.12] text-slate-300 hover:border-amber-glow/40 hover:text-amber-glow'
+            }`}
+          >
+            <span aria-hidden="true">{isAutoPlaying ? '❚❚' : '▶'}</span>
+            <span>{isAutoPlaying ? (locale === 'pt-br' ? 'PAUSAR' : 'PAUSE') : (locale === 'pt-br' ? 'VER AO VIVO' : 'AUTO-PLAY')}</span>
+          </button>
           <span>{dict.progressLabel}</span>
-          <span className="px-2 py-0.5 bg-obsidian-800 border border-obsidian-700 text-amber-accent font-bold">
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-amber-accent font-semibold tabular-nums">
             {dict.stageLabel} {activeStage.number} / {dict.ofStages}
           </span>
+        </div>
+
+        {/* Continuous progress rail (GPU scaleX only) */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.04]">
+          <div
+            className="h-full w-full bg-gradient-to-r from-amber-glow/80 to-amber-accent origin-left transition-transform duration-300"
+            style={{
+              transitionTimingFunction: 'var(--ease-out)',
+              transform: `scaleX(${progressRatio})`,
+            }}
+          />
         </div>
       </div>
 
@@ -183,26 +235,27 @@ export function PipelineSimulator() {
       <div
         role="tablist"
         aria-label="Gantry SDLC Pipeline Stages"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b border-obsidian-700 bg-obsidian-950/40 text-xs font-mono"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b border-white/[0.08] bg-obsidian-950/50 text-xs font-mono"
       >
         {stages.map((stage, idx) => {
           const isActive = idx === activeStageIndex;
           const isCompleted = idx < activeStageIndex;
 
           let statusBadge = dict.statusPending;
-          let statusBadgeClass = 'text-slate-400 bg-obsidian-900/50 border-obsidian-800';
+          let statusBadgeClass = 'text-slate-400 bg-white/[0.03] border-white/[0.08]';
 
           if (isActive) {
             statusBadge = dict.statusActive;
-            statusBadgeClass = 'text-amber-glow bg-amber-glow/10 border-amber-glow/60 font-bold';
+            statusBadgeClass = 'text-amber-glow bg-amber-glow/12 border-amber-glow/45 font-semibold';
           } else if (isCompleted) {
             statusBadge = dict.statusVerified;
-            statusBadgeClass = 'text-emerald-400 bg-emerald-950/40 border-emerald-800/60';
+            statusBadgeClass = 'text-emerald-400 bg-emerald-950/50 border-emerald-700/50';
           }
 
           return (
             <button
               key={stage.id}
+              type="button"
               role="tab"
               id={`stage-tab-${stage.id}`}
               aria-selected={isActive}
@@ -212,26 +265,39 @@ export function PipelineSimulator() {
               data-status={isActive ? 'active' : isCompleted ? 'completed' : 'pending'}
               tabIndex={isActive ? 0 : -1}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              onClick={() => setActiveStageIndex(idx)}
-              className={`p-3 text-left transition-all cursor-pointer border-r border-b lg:border-b-0 border-obsidian-700 relative group flex flex-col justify-between min-h-[76px] focus:outline-none focus:ring-1 focus:ring-amber-glow ${
+              onClick={() => selectStage(idx)}
+              className={`pressable p-3.5 text-left cursor-pointer border-r border-b lg:border-b-0 border-white/[0.07] relative group flex flex-col justify-between min-h-[82px] focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-glow ${
                 isActive
-                  ? 'bg-obsidian-850 text-slate-100 border-t-2 border-t-amber-glow'
+                  ? 'bg-obsidian-850/95 text-slate-50'
                   : isCompleted
-                  ? 'bg-obsidian-950/80 text-slate-300 hover:bg-obsidian-900'
-                  : 'bg-obsidian-950/40 text-slate-400 hover:text-slate-300 hover:bg-obsidian-900/40'
+                    ? 'bg-obsidian-950/80 text-slate-300 hover:bg-obsidian-900/90'
+                    : 'bg-obsidian-950/35 text-slate-400 hover:text-slate-200 hover:bg-obsidian-900/60'
               }`}
             >
-              <div className="flex items-center justify-between w-full mb-1">
-                <span className={`text-[11px] font-bold ${isActive ? 'text-amber-glow' : 'text-slate-400'}`}>
+              {isActive && (
+                <motion.span
+                  layoutId="simulator-active-bar"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', duration: 0.36, bounce: 0.14 }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-amber-glow shadow-[0_0_10px_rgba(255,153,0,0.75)]"
+                />
+              )}
+
+              <div className="flex items-center justify-between w-full mb-1.5 gap-1">
+                <span
+                  className={`text-[11px] font-semibold tabular-nums ${
+                    isActive ? 'text-amber-glow' : isCompleted ? 'text-emerald-400/90' : 'text-slate-400'
+                  }`}
+                >
                   {dict.stageLabel} {stage.number}
                 </span>
-                <span className={`text-[9px] px-1.5 py-0.2 border uppercase ${statusBadgeClass}`}>
+                <span className={`text-[9px] px-1.5 py-0.5 rounded border uppercase tracking-wide ${statusBadgeClass}`}>
                   {statusBadge}
                 </span>
               </div>
               <div
-                className={`text-xs font-semibold leading-tight transition-colors ${
-                  isActive ? 'text-slate-100' : 'text-slate-400 group-hover:text-slate-200'
+                className={`text-xs font-sans font-semibold leading-snug transition-colors duration-150 ${
+                  isActive ? 'text-slate-50' : 'text-slate-300/80 group-hover:text-slate-100'
                 }`}
               >
                 {stage.name}
@@ -249,66 +315,80 @@ export function PipelineSimulator() {
         className="grid grid-cols-1 lg:grid-cols-12 gap-0"
       >
         {/* Left Column: Skill guarantees & Agent Role Contract */}
-        <div className="lg:col-span-6 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-obsidian-700 space-y-6">
+        <div
+          key={`left-${activeStage.id}`}
+          className={`lg:col-span-6 p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-white/[0.08] space-y-6 ${stageAnimClass}`}
+        >
           {/* Header & Description */}
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono text-amber-accent mb-1.5">
+            <div className="flex items-center space-x-2 text-[11px] font-mono text-amber-accent mb-2 tabular-nums">
               <span>{dict.phaseDetails} {activeStage.number}</span>
-              <span>//</span>
-              <span className="uppercase">{activeStage.id}</span>
+              <span className="text-slate-600">//</span>
+              <span className="uppercase tracking-wider">{activeStage.id}</span>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold font-mono text-slate-100">
+            <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-50">
               {activeStage.name}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mt-2 font-mono leading-relaxed">
+            <p className="text-sm text-slate-300/90 mt-2 leading-relaxed prose-measure">
               {activeStage.deterministicScript.description}
             </p>
           </div>
 
           {/* Section A: Recommended skill invocation and deterministic guarantees */}
-          <div className="border border-obsidian-700 bg-obsidian-950/70 p-4 space-y-3 font-mono">
-            <div className="flex items-center justify-between border-b border-obsidian-800 pb-2">
-              <span className="text-xs font-bold text-amber-glow uppercase tracking-wider flex items-center space-x-1.5">
-                <span>⚙</span>
+          <div className="rounded-xl border border-white/[0.08] bg-obsidian-950/75 p-4 sm:p-5 space-y-3.5 font-mono">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+              <span className="text-xs font-semibold text-amber-glow uppercase tracking-wider flex items-center space-x-2">
+                <span aria-hidden="true">⚙</span>
                 <span>{dict.scriptInvariantsTitle}</span>
               </span>
-              <span className="text-[10px] text-slate-400 uppercase">{dict.interfaceLabel}</span>
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider">{dict.interfaceLabel}</span>
             </div>
 
-            <div className="text-xs space-y-1">
-              <span className="text-[10px] text-slate-400 uppercase block">{dict.invocationLabel}</span>
+            <div className="text-xs space-y-1.5">
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+                {dict.invocationLabel}
+              </span>
               <code
                 tabIndex={0}
                 role="region"
                 aria-label="Recommended Gantry skill invocation"
-                className="text-amber-accent bg-obsidian-900 border border-obsidian-800 px-2 py-1 block text-xs whitespace-pre-wrap break-words focus:outline-none focus:ring-1 focus:ring-amber-glow"
+                className="text-amber-accent bg-obsidian-900/95 border border-white/[0.08] rounded-md px-3 py-2 block text-xs whitespace-pre-wrap break-words focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-glow"
               >
                 {activeStage.terminal.command}
               </code>
             </div>
 
-            <ul className="space-y-1.5 text-xs text-slate-300 pt-1">
+            <ul className="space-y-2 text-xs text-slate-300 pt-1 font-sans">
               {activeStage.deterministicScript.invariants.map((inv, idx) => (
-                <li key={idx} className="flex items-start space-x-2">
-                  <span className="text-amber-glow font-bold">■</span>
-                  <span className="leading-snug">{inv}</span>
+                <li key={idx} className="flex items-start space-x-2.5">
+                  <span className="text-amber-glow font-mono text-[10px] mt-1" aria-hidden="true">
+                    ■
+                  </span>
+                  <span className="leading-relaxed">{inv}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           {/* Section B: Agent Role & Adversarial Guard */}
-          <div className="border border-obsidian-700 bg-obsidian-950/70 p-4 space-y-3 font-mono">
-            <div className="flex items-center justify-between border-b border-obsidian-800 pb-2">
-              <span className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center space-x-1.5">
-                <span>🤖</span>
-                <span>{dict.agentRoleTitle}: {activeStage.agentRole.name.toUpperCase()}</span>
+          <div className="rounded-xl border border-white/[0.08] bg-obsidian-950/75 p-4 sm:p-5 space-y-3.5 font-mono">
+            <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-2.5">
+              <span className="text-xs font-semibold text-slate-100 uppercase tracking-wider flex items-center space-x-2">
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full ${
+                    activeStage.agentRole.adversarial ? 'bg-red-400' : 'bg-amber-glow'
+                  }`}
+                ></span>
+                <span>
+                  {dict.agentRoleTitle}: {activeStage.agentRole.name.toUpperCase()}
+                </span>
               </span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 border uppercase font-bold ${
+                className={`text-[10px] px-2 py-0.5 rounded-full border uppercase font-semibold shrink-0 ${
                   activeStage.agentRole.adversarial
-                    ? 'text-red-400 bg-red-950/50 border-red-800/80'
-                    : 'text-amber-glow bg-amber-glow/10 border-amber-glow/40'
+                    ? 'text-red-300 bg-red-950/60 border-red-700/70'
+                    : 'text-amber-glow bg-amber-glow/10 border-amber-glow/35'
                 }`}
               >
                 {activeStage.agentRole.adversarial ? dict.adversarialBadge : dict.cooperativeBadge}
@@ -318,9 +398,9 @@ export function PipelineSimulator() {
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
                 <span className="text-[10px] text-slate-400 uppercase mr-2">{dict.modelLabel}</span>
-                <span className="text-slate-300 font-bold">{activeStage.agentRole.model}</span>
+                <span className="text-slate-100 font-semibold">{activeStage.agentRole.model}</span>
               </div>
-              <span className="text-[10px] text-slate-400">
+              <span className="text-[11px] text-slate-400 font-sans">
                 {activeStage.agentRole.adversarial
                   ? dict.agentAsideAdversarial
                   : dict.agentAsideCooperative}
@@ -328,12 +408,16 @@ export function PipelineSimulator() {
             </div>
 
             <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] text-slate-400 uppercase block">{dict.responsibilitiesLabel}</span>
-              <ul className="space-y-1 text-xs text-slate-300">
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+                {dict.responsibilitiesLabel}
+              </span>
+              <ul className="space-y-1.5 text-xs text-slate-300 font-sans">
                 {activeStage.agentRole.responsibilities.map((resp, idx) => (
                   <li key={idx} className="flex items-start space-x-2">
-                    <span className="text-amber-accent">›</span>
-                    <span className="leading-snug">{resp}</span>
+                    <span className="text-amber-accent font-mono" aria-hidden="true">
+                      ›
+                    </span>
+                    <span className="leading-relaxed">{resp}</span>
                   </li>
                 ))}
               </ul>
@@ -342,12 +426,12 @@ export function PipelineSimulator() {
         </div>
 
         {/* Right Column: Console / Terminal Output & Structured Runlog Preview */}
-        <div className="lg:col-span-6 bg-obsidian-950 flex flex-col justify-between font-mono">
+        <div className="lg:col-span-6 bg-obsidian-950/95 flex flex-col justify-between font-mono">
           {/* Terminal Title Bar */}
-          <div className="border-b border-obsidian-700 px-4 py-2.5 bg-obsidian-900/80 flex items-center justify-between text-xs">
-            <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-none bg-emerald-500"></span>
-              <span className="text-slate-300 font-bold uppercase tracking-wider">
+          <div className="border-b border-white/[0.08] px-5 py-3 bg-obsidian-900/70 flex items-center justify-between text-xs">
+            <div className="flex items-center space-x-2.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span className="text-slate-200 font-semibold uppercase tracking-wider text-[11px]">
                 {dict.terminalStreamTitle}
               </span>
             </div>
@@ -358,28 +442,37 @@ export function PipelineSimulator() {
 
           {/* Terminal Command Stream */}
           <div
+            key={`term-${activeStage.id}`}
             data-testid="terminal-stream"
             tabIndex={0}
             aria-label="Simulated Terminal Output"
-            className="p-4 sm:p-5 space-y-2 text-xs overflow-y-auto max-h-[300px] sm:max-h-[360px] bg-obsidian-950/90 focus:outline-none focus:ring-1 focus:ring-amber-glow"
+            className={`p-5 space-y-2.5 text-xs overflow-y-auto max-h-[320px] sm:max-h-[380px] bg-obsidian-950 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-glow ${stageAnimClass}`}
           >
             {/* Shell Prompt & Command */}
-            <div className="flex items-center space-x-2 text-slate-200 pb-2 border-b border-obsidian-850">
-              <span className="text-amber-glow font-bold select-none">{activeStage.terminal.prompt}</span>
-              <code className="text-slate-100 font-semibold">{activeStage.terminal.command}</code>
+            <div className="flex items-start space-x-2 text-slate-200 pb-3 border-b border-white/[0.07]">
+              <span className="text-amber-glow font-bold select-none shrink-0">
+                {activeStage.terminal.prompt}
+              </span>
+              <code className="text-slate-50 font-semibold break-words">
+                {activeStage.terminal.command}
+              </code>
             </div>
 
             {/* Execution Lines */}
-            <div className="space-y-1 pt-1 font-mono">
+            <div className="space-y-1.5 pt-1 font-mono">
               {activeStage.terminal.lines.map((line, idx) => {
                 let colorClass = 'text-slate-400';
                 if (line.type === 'success') colorClass = 'text-emerald-400';
-                if (line.type === 'warn') colorClass = 'text-amber-glow font-bold';
-                if (line.type === 'info') colorClass = 'text-slate-300';
+                if (line.type === 'warn') colorClass = 'text-amber-glow font-semibold';
+                if (line.type === 'info') colorClass = 'text-slate-200';
                 if (line.type === 'dim') colorClass = 'text-slate-400';
 
                 return (
-                  <div key={idx} className={`leading-relaxed ${colorClass}`}>
+                  <div
+                    key={`${activeStage.id}-${idx}`}
+                    className={`leading-relaxed ${colorClass} ${hasInteracted ? 'terminal-line-enter' : ''}`}
+                    style={hasInteracted ? { animationDelay: `${Math.min(idx * 32, 140)}ms` } : undefined}
+                  >
                     {line.text}
                   </div>
                 );
@@ -388,42 +481,42 @@ export function PipelineSimulator() {
           </div>
 
           {/* Structured Event Log Output Panel (RFC 6901 / Runlog JSON preview) */}
-          <div className="border-t border-obsidian-700 p-4 bg-obsidian-900/60">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-              <span className="uppercase text-amber-accent font-bold">
+          <div className="border-t border-white/[0.08] p-5 bg-obsidian-900/45">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2.5">
+              <span className="uppercase text-amber-accent font-semibold tracking-wider">
                 {dict.jsonLogTitle}
               </span>
-              <span className="text-slate-400 font-mono">APPEND-ONLY // SNAPSHOT</span>
+              <span className="text-slate-400 font-mono text-[10px]">APPEND-ONLY // SNAPSHOT</span>
             </div>
             <pre
               data-testid="json-event-log"
               tabIndex={0}
               role="region"
               aria-label="JSON Event Log"
-              className="bg-obsidian-950 border border-obsidian-800 p-3 text-[11px] text-slate-300 overflow-x-auto font-mono leading-tight max-h-28 focus:outline-none focus:ring-1 focus:ring-amber-glow"
+              className="rounded-lg bg-obsidian-950 border border-white/[0.08] p-3.5 text-[11px] text-slate-300 overflow-x-auto font-mono leading-relaxed max-h-32 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-glow"
             >
               {JSON.stringify(activeStage.terminal.jsonEvent, null, 2)}
             </pre>
           </div>
 
           {/* Stepper Navigation Footer */}
-          <div className="border-t border-obsidian-700 p-4 bg-obsidian-950 flex items-center justify-between gap-4">
+          <div className="border-t border-white/[0.08] px-5 py-4 bg-obsidian-950/90 flex items-center justify-between gap-4">
             <button
               type="button"
               data-testid="prev-stage-btn"
               onClick={handlePrev}
               disabled={activeStageIndex === 0}
-              className={`px-3 py-1.5 text-xs font-mono uppercase font-bold border flex items-center space-x-1 ${
+              className={`pressable px-3.5 py-2 rounded-md text-xs font-mono uppercase font-semibold border flex items-center space-x-1.5 ${
                 activeStageIndex === 0
-                  ? 'opacity-40 cursor-not-allowed border-obsidian-800 text-slate-400'
-                  : 'border-obsidian-700 hover:border-amber-glow text-slate-200 hover:text-amber-glow bg-obsidian-900 cursor-pointer'
+                  ? 'opacity-40 cursor-not-allowed border-white/[0.07] text-slate-400'
+                  : 'border-white/[0.12] hover:border-amber-glow/60 text-slate-200 hover:text-amber-glow bg-white/[0.04] cursor-pointer'
               }`}
             >
-              <span>←</span>
+              <span aria-hidden="true">←</span>
               <span>{dict.prevStageBtn}</span>
             </button>
 
-            <div className="text-[11px] text-slate-400 font-mono">
+            <div className="text-[11px] text-slate-400 font-mono tabular-nums">
               {dict.stageLabel} {activeStage.number} {dict.ofWord} {dict.ofStages}
             </div>
 
@@ -432,18 +525,19 @@ export function PipelineSimulator() {
               data-testid="next-stage-btn"
               onClick={handleNext}
               disabled={activeStageIndex === stages.length - 1}
-              className={`px-3 py-1.5 text-xs font-mono uppercase font-bold border flex items-center space-x-1 ${
+              className={`pressable px-3.5 py-2 rounded-md text-xs font-mono uppercase font-semibold border flex items-center space-x-1.5 ${
                 activeStageIndex === stages.length - 1
-                  ? 'opacity-40 cursor-not-allowed border-obsidian-800 text-slate-400'
-                  : 'border-amber-glow/60 bg-amber-glow/10 text-amber-glow hover:bg-amber-glow hover:text-obsidian-950 cursor-pointer'
+                  ? 'opacity-40 cursor-not-allowed border-white/[0.07] text-slate-400'
+                  : 'border-amber-glow/60 bg-amber-glow/12 text-amber-glow hover:bg-amber-glow hover:text-obsidian-950 cursor-pointer'
               }`}
             >
               <span>{dict.nextStageBtn}</span>
-              <span>→</span>
+              <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
       </div>
     </div>
+    </MotionConfig>
   );
 }

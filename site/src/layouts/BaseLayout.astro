@@ -9,8 +9,8 @@ interface Props {
 }
 
 const {
-  title = 'Gantry // Harness-Neutral Agentic SDLC',
-  description = 'Deterministic agentic SDLC skill pack. Resolves ready Issues deterministically, plans only to operator approval, implements with TDD, reviews against standards and Spec, and accepts delivery only after adversarial verification.',
+  title = 'Gantry // Your Agentic Software Factory',
+  description = 'Your agentic software factory as a lightweight skill pack. A defined workflow and deterministic quality rules for Claude Code, Codex, Antigravity, OpenCode, and Cursor.',
 } = Astro.props;
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -29,65 +29,98 @@ const t = translations.en;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script is:inline>
       try {
         const stored = localStorage.getItem('gantry_locale');
         if (stored === 'pt-br' || stored === 'en') {
           document.documentElement.lang = stored;
         }
+        document.documentElement.classList.add('js-ready');
       } catch (e) {}
     </script>
   </head>
-  <body class="min-h-screen bg-obsidian-900 text-slate-300 font-mono antialiased bg-industrial-grid flex flex-col selection:bg-amber-accent/20 selection:text-amber-glow overflow-x-hidden">
-    <header class="sticky top-0 z-50 border-b border-obsidian-700/80 bg-obsidian-900/90 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 overflow-x-hidden">
-        <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-          <a href={`${baseUrl}/`} class="flex items-center space-x-1.5 sm:space-x-2 group">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-amber-glow rounded-none rotate-45 group-hover:scale-125 transition-transform shadow-[0_0_8px_#ff9900]"></span>
-            <span class="font-bold text-sm sm:text-lg tracking-wider text-slate-100 group-hover:text-amber-glow transition-colors whitespace-nowrap">
+  <body class="min-h-screen bg-obsidian-900 text-slate-300 font-sans antialiased bg-industrial-grid flex flex-col selection:bg-amber-glow/20 selection:text-amber-glow overflow-x-hidden">
+    <header class="sticky top-0 z-50 border-b border-white/[0.08] bg-obsidian-900/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-2 overflow-x-hidden">
+        <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
+          <a href={`${baseUrl}/`} class="flex items-center space-x-1.5 sm:space-x-2 group pressable">
+            <span class="relative flex items-center justify-center w-3.5 h-3.5 sm:w-5 sm:h-5">
+              <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-amber-glow rotate-45 shadow-[0_0_12px_rgba(255,153,0,0.55)] transition-transform duration-200 ease-out group-hover:scale-110"></span>
+            </span>
+            <span class="font-display font-bold text-xs sm:text-base tracking-wider text-slate-100 group-hover:text-amber-glow transition-colors duration-150 whitespace-nowrap">
               GANTRY<span class="text-amber-accent">::</span>RIG
             </span>
           </a>
-          <span class="hidden md:inline-flex items-center px-2 py-0.5 text-xs font-mono bg-obsidian-800 text-amber-accent border border-obsidian-700">
-            v1.1.0 [STANDBY]
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono tabular-nums rounded-full bg-white/[0.04] text-amber-accent border border-white/[0.09]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            v1.3.0
           </span>
         </div>
 
-        <nav class="flex items-center space-x-2 sm:space-x-4 md:space-x-5 text-[11px] sm:text-xs md:text-sm">
-          <a href="#pipeline" class="text-slate-400 hover:text-amber-glow transition-colors" data-i18n="nav.pipeline">{t.nav.pipeline}</a>
-          <a href="#skills" class="text-slate-400 hover:text-amber-glow transition-colors" data-i18n="nav.skills">{t.nav.skills}</a>
-          <a href="#matrix" class="text-slate-400 hover:text-amber-glow transition-colors" data-i18n="nav.harnesses">{t.nav.harnesses}</a>
-          
+        <nav class="flex items-center space-x-1.5 sm:space-x-4 md:space-x-6 text-[9.5px] sm:text-xs font-mono">
+          <a
+            href="#pipeline"
+            class="text-slate-300 hover:text-amber-glow transition-colors duration-150 py-1"
+            data-i18n="nav.pipeline"
+          >
+            {t.nav.pipeline}
+          </a>
+          <a
+            href="#skills"
+            class="text-slate-300 hover:text-amber-glow transition-colors duration-150 py-1"
+            data-i18n="nav.skills"
+          >
+            {t.nav.skills}
+          </a>
+          <a
+            href="#matrix"
+            class="text-slate-300 hover:text-amber-glow transition-colors duration-150 py-1"
+            data-i18n="nav.harnesses"
+          >
+            {t.nav.harnesses}
+          </a>
+
           <LanguageToggle client:load />
 
           <a
             href="https://github.com/JulioBorges/gantry"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-center space-x-1 px-2 py-1 sm:px-3 sm:py-1.5 bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 hover:border-amber-accent/50 text-slate-200 text-[11px] sm:text-xs transition-colors"
+            class="pressable shrink-0 inline-flex items-center space-x-1 px-1.5 py-1 sm:px-3.5 sm:py-1.5 rounded-md bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] hover:border-amber-accent/40 text-slate-100 text-[9.5px] sm:text-xs font-medium"
           >
             <span data-i18n="nav.github">{t.nav.github}</span>
-            <span class="text-amber-glow">↗</span>
+            <span class="text-amber-glow" aria-hidden="true">↗</span>
           </a>
         </nav>
       </div>
+      <div
+        id="scroll-progress"
+        aria-hidden="true"
+        class="scroll-progress-bar h-[2px] w-full bg-gradient-to-r from-amber-glow/70 via-amber-glow to-amber-accent"
+      ></div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <slot />
     </main>
 
-    <footer class="border-t border-obsidian-700 bg-obsidian-950 text-xs py-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 text-slate-400 text-[11px] sm:text-xs">
-          <span class="text-amber-glow">◆</span>
-          <span data-i18n="footer.rigTitle">{t.footer.rigTitle}</span>
-          <span>|</span>
+    <footer class="border-t border-white/[0.08] bg-obsidian-950/90 text-xs py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 font-mono">
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-slate-400 text-[11px] sm:text-xs">
+          <span class="text-amber-glow" aria-hidden="true">◆</span>
+          <span class="text-slate-200 font-semibold" data-i18n="footer.rigTitle">{t.footer.rigTitle}</span>
+          <span class="text-slate-600">|</span>
           <span data-i18n="footer.license">{t.footer.license}</span>
-          <span>|</span>
+          <span class="text-slate-600">|</span>
           <span data-i18n="footer.verification">{t.footer.verification}</span>
         </div>
-        <div class="text-slate-400 font-mono text-center md:text-right text-[11px] sm:text-xs">
+        <div class="text-slate-400 text-center md:text-right text-[11px] sm:text-xs">
           <span data-i18n="footer.operator">{t.footer.operator}</span>
         </div>
       </div>
@@ -107,6 +140,64 @@ const t = translations.en;
           updateDomTranslations(customEvent.detail.locale);
         }
       });
+
+      // Scroll progress hairline via rAF -> direct style.transform (zero layout thrash)
+      const progressEl = document.getElementById('scroll-progress');
+      if (progressEl) {
+        let ticking = false;
+        const updateProgress = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+          progressEl.style.transform = `scaleX(${ratio})`;
+          ticking = false;
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(updateProgress);
+            }
+          },
+          { passive: true }
+        );
+        updateProgress();
+      }
+
+      // One-entrance-per-container scroll reveals
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (revealEls.length > 0 && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-reveal', 'visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+      }
+
+      // Pointer-fine radial spotlight tracking on cards (writes CSS vars directly, zero React re-renders)
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const cards = document.querySelectorAll<HTMLElement>('.spotlight-card');
+        cards.forEach((card) => {
+          card.addEventListener(
+            'pointermove',
+            (e) => {
+              const rect = card.getBoundingClientRect();
+              card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+              card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+            },
+            { passive: true }
+          );
+        });
+      }
     </script>
   </body>
 </html>
