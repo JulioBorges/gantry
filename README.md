@@ -41,6 +41,14 @@ alone does not rewrite previously generated hook commands. Review the proposed
 policy and hook changes before applying them. Restart Cursor if it retains the old
 configuration.
 
+## Release 1.3.1
+
+Gantry fixes the failing `npm audit --audit-level=high` gate in CI: the locked
+`tar 7.5.22` (via the `skills` dependency) was covered by 17 high-severity
+advisories, all patched only in `tar 8.0.0+`. An npm override now pins `tar` to
+`^8.0.2` (resolved `8.1.3`), with no API change — the `skills` CLI only uses
+`tar` extraction calls that behave the same in `tar` 8.
+
 ## Release 1.3.0
 
 Gantry adds per-operator machine profiles for Host Harness settings, a verified
