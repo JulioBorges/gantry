@@ -47,6 +47,9 @@
   "dependencies": {
     "skills": "1.9.1"
   },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
